@@ -1,0 +1,19 @@
+---
+title: 证书管理 API
+description: 证书上传、签发、续签、吊销
+---
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/certs` | 证书列表（分页+搜索） |
+| POST | `/api/certs/upload` | 路径上传证书 |
+| POST | `/api/certs/upload-file` | 文件上传证书 |
+| GET | `/api/certs/{id}` | 证书下载 |
+| PUT | `/api/certs/{id}` | 更新证书 |
+| DELETE | `/api/certs` | 删除证书 |
+| POST | `/api/certs/revoke` | 吊销证书 |
+| POST | `/api/certs/issue` | HTTP-01 签发 |
+| POST | `/api/certs/issue-dns` | DNS-01 签发 |
+| GET | `/api/certs/status` | 签发状态查询 |
+| POST | `/api/acme/token` | 创建 ACME Token |
+| DELETE | `/api/acme/token` | 删除 ACME Token |

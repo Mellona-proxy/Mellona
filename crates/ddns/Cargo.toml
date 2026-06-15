@@ -1,0 +1,17 @@
+[package]
+name = "mellona-ddns"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+mellona-core = { path = "../core" }
+mellona-db = { path = "../db" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+chrono = { workspace = true }
+local-ip-address = { workspace = true }
+url = { workspace = true }

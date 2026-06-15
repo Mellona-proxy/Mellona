@@ -1,0 +1,57 @@
+---
+title: SSL & 证书
+description: HTTPS 配置、证书管理、ACME 自动签发与续签
+---
+
+Mellona 提供完整的 SSL/TLS 生命周期管理，从自动签发到续签到吊销。
+
+## SSL 配置
+
+| 功能 | 说明 |
+|------|------|
+| HTTPS 启用 | 一键开启 SSL |
+| 强制 HTTPS | HTTP 自动跳转 HTTPS |
+| HSTS | Strict-Transport-Security |
+| HSTS includeSubDomains | 包含子域名 |
+| HSTS preload | 预加载列表 |
+| SSL 验证上游 | 验证上游证书 |
+| 安全响应头 | X-Content-Type-Options / X-Frame-Options / Referrer-Policy |
+
+## 证书管理
+
+| 功能 | 说明 |
+|------|------|
+| 路径上传 | 指定 cert/key 文件路径 |
+| 文件上传 | Multipart 上传 cert/key 文件 |
+| 证书下载 | ZIP 打包下载 |
+| 证书更新 | 自动续签开关 + 续签提前天数 |
+| 证书删除 | 删除证书 + 关联路由自动关闭 SSL |
+| 证书吊销 | ACME 吊销 + 标记 + 关联路由清理 |
+| 通配符证书共享 | 一张证书关联多条路由 |
+
+## ACME 自动签发
+
+| 功能 | 说明 |
+|------|------|
+| HTTP-01 签发 | 自动签发 Let's Encrypt 证书 |
+| DNS-01 签发 | 通过 DNS Provider 签发（支持通配符） |
+| 多 CA 支持 | Let's Encrypt / Buypass / ZeroSSL |
+| 自动续签 | 证书到期前自动续签 |
+| 全局续签天数 | 默认提前 10 天续签 |
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/certs` | 证书列表（分页+搜索） |
+| POST | `/api/certs/upload` | 路径上传证书 |
+| POST | `/api/certs/upload-file` | 文件上传证书 |
+| GET | `/api/certs/{id}` | 证书下载 |
+| PUT | `/api/certs/{id}` | 更新证书 |
+| DELETE | `/api/certs` | 删除证书 |
+| POST | `/api/certs/revoke` | 吊销证书 |
+| POST | `/api/certs/issue` | HTTP-01 签发 |
+| POST | `/api/certs/issue-dns` | DNS-01 签发 |
+| GET | `/api/certs/status` | 签发状态查询 |
+| POST | `/api/acme/token` | 创建 ACME Token |
+| DELETE | `/api/acme/token` | 删除 ACME Token |

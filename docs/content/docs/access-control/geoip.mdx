@@ -1,0 +1,26 @@
+---
+title: GeoIP 过滤
+description: 基于地理位置的访问控制
+---
+
+通过 MaxMind MMDB 数据库实现国家级别的访问控制。
+
+## 功能说明
+
+| 功能 | 说明 |
+|------|------|
+| MMDB 上传 | 自定义 MaxMind 数据库 |
+| MaxMind 自动下载 | License Key 驱动自动更新 |
+| 国家级黑白名单 | 按国家代码过滤 |
+| 自动更新任务 | 定期更新 MMDB 数据库 |
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/geoip/upload` | 上传 MMDB |
+| POST | `/api/geoip/download` | 下载 MaxMind |
+| POST | `/api/geoip/import` | 导入国家级规则 |
+| GET | `/api/geoip/rules` | GeoIP 规则列表 |
+| DELETE | `/api/geoip/rules` | 删除 GeoIP 规则 |
+| GET | `/api/geoip/countries` | 国家列表 |

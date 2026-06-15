@@ -1,0 +1,138 @@
+name: Docker Build & Push
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  REGISTRY_DOCKERHUB: docker.io
+  REGISTRY_GHCR: ghcr.io
+  IMAGE_NAME: mellona/mellona
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+            suffix: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            suffix: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY_GHCR }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push platform-specific image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: ${{ matrix.platform }}
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,scope=${{ matrix.platform }},mode=max
+          provenance: false
+          tags: |
+            ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.tag }}-${{ matrix.suffix }}
+            ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:${{ steps.version.outputs.tag }}-${{ matrix.suffix }}
+
+  merge:
+    name: Merge Multi-arch Manifest
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY_GHCR }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Create multi-arch manifest and push
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          echo "Creating multi-arch manifest for version: ${VERSION}"
+
+          # DockerHub: merge amd64 + arm64 into a single multi-arch tag
+          docker buildx imagetools create \
+            -t ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${VERSION} \
+            ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${VERSION}-amd64 \
+            ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${VERSION}-arm64
+
+          # GHCR: merge amd64 + arm64 into a single multi-arch tag
+          docker buildx imagetools create \
+            -t ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:${VERSION} \
+            ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:${VERSION}-amd64 \
+            ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:${VERSION}-arm64
+
+          # Add :latest tag only for stable releases (no -rc suffix)
+          if [[ ! "$VERSION" =~ -rc ]]; then
+            docker buildx imagetools create \
+              -t ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:latest \
+              ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${VERSION}
+            docker buildx imagetools create \
+              -t ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:latest \
+              ${{ env.REGISTRY_GHCR }}/mellona-proxy/mellona:${VERSION}
+          fi
+
+      - name: Inspect image
+        run: |
+          docker buildx imagetools inspect ${{ env.REGISTRY_DOCKERHUB }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.tag }}
+
+      - name: Cleanup temporary platform-specific tags
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          TOKEN=$(curl -s -H "Content-Type: application/json" -X POST \
+            -d '{"username": "${{ secrets.DOCKERHUB_USERNAME }}", "password": "${{ secrets.DOCKERHUB_TOKEN }}"}' \
+            https://hub.docker.com/v2/users/login/ | jq -r .token)
+          curl -s -X DELETE \
+            -H "Authorization: JWT ${TOKEN}" \
+            "https://hub.docker.com/v2/repositories/${{ env.IMAGE_NAME }}/tags/${VERSION}-amd64/" || true
+          curl -s -X DELETE \
+            -H "Authorization: JWT ${TOKEN}" \
+            "https://hub.docker.com/v2/repositories/${{ env.IMAGE_NAME }}/tags/${VERSION}-arm64/" || true

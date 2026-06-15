@@ -1,0 +1,18 @@
+[package]
+name = "mellona-acme"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+mellona-core = { path = "../core" }
+mellona-db = { path = "../db" }
+instant-acme = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+serde_json = { workspace = true }
+openssl = { workspace = true }
+tokio-util = { workspace = true }
+sha2 = "0.10"
+base64 = "0.22"
+rustls-pemfile = "2"
+rustls-pki-types = "1"

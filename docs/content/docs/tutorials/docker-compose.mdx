@@ -1,0 +1,57 @@
+---
+title: Docker Compose 部署
+description: 使用 Docker Compose 一键部署 Mellona
+---
+
+本教程将指导你使用 Docker Compose 部署 Mellona，包括 HTTPS 配置和 Docker 服务发现。
+
+## 创建 docker-compose.yml
+
+```yaml
+services:
+  mellona:
+    image: ghcr.io/mellona-proxy/mellona:latest
+    ports:
+      - "80:80"
+      - "443:443"
+      - "9000:9000"
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - MELLONA_PORT=9000
+    restart: unless-stopped
+```
+
+> 挂载 Docker socket 可启用 Docker 服务发现功能。
+
+## 启动服务
+
+```bash
+docker compose up -d
+```
+
+## 首次登录
+
+1. 访问 `http://<服务器IP>:9000`
+2. 使用默认密码登录
+3. 立即修改密码
+
+## 配置第一个反代
+
+1. 点击「添加代理」
+2. 填写域名（如 `app.example.com`）
+3. 填写上游地址（如 `http://192.168.1.100:3000`）
+4. 开启 HTTPS → 选择 HTTP-01 自动签发
+5. 保存
+
+## 验证
+
+访问 `https://app.example.com`，确认代理正常工作且证书已自动签发。
+
+## 下一步
+
+<Cards>
+  <Card title="Docker 服务发现" href="/zh/docs/integrations/docker" />
+  <Card title="SSL & 证书" href="/zh/docs/features/ssl" />
+</Cards>

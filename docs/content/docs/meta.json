@@ -1,0 +1,15 @@
+{
+  "title": "Mellona 文档",
+  "root": true,
+  "pages": [
+    "index",
+    "...features",
+    "...access-control",
+    "...integrations",
+    "...operations",
+    "...security",
+    "...api-reference",
+    "...tutorials",
+    "...reference"
+  ]
+}

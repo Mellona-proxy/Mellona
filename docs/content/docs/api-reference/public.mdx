@@ -1,0 +1,14 @@
+---
+title: 公开端点
+description: 无需 JWT 认证即可访问的 API 端点
+---
+
+以下端点无需 JWT 认证：
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/health` | 健康检查 |
+| POST | `/api/auth/login` | 登录 |
+| GET | `/metrics` | Prometheus 指标 |
+
+所有其他端点需要在请求头中携带 `Authorization: Bearer <token>`。

@@ -1,0 +1,10 @@
+{
+  "title": "运维",
+  "icon": "Wrench",
+  "pages": [
+    "notifications",
+    "monitoring",
+    "audit-log",
+    "config-management"
+  ]
+}

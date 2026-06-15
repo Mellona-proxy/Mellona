@@ -1,0 +1,24 @@
+---
+title: 认证 & 授权
+description: 密码登录、JWT Token、登录限速
+---
+
+Mellona 使用密码 + JWT 的认证方案，保障管理接口安全。
+
+## 认证方式
+
+| 功能 | 说明 |
+|------|------|
+| 密码登录 | 单一管理员密码认证 |
+| JWT Token | 24 小时过期，Bearer 认证 |
+| Token 版本控制 | 修改密码后旧 Token 自动失效 |
+| 登录限速 | 同一 IP 5 次/5分钟 |
+| 修改密码 | 旧密码验证 + 最少 8 位 |
+| 公开路径 | /api/health, /api/auth/login, /metrics 无需认证 |
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/auth/login` | 登录 |
+| POST | `/api/auth/change-password` | 修改密码 |

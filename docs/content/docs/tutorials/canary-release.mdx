@@ -1,0 +1,44 @@
+---
+title: 金丝雀发布实战
+description: 渐进式将流量切换到新版本后端
+---
+
+金丝雀发布允许你将流量渐进式从旧版本切换到新版本，并在错误率超阈值时自动回滚。
+
+## 场景
+
+假设你有一个路由 `api.example.com`，当前上游为 `v1` 服务，需要发布 `v2` 版本。
+
+## 步骤一：准备多后端路由
+
+确保路由已配置多后端：
+
+- 后端 1：`http://v1:8080`（当前版本）
+- 后端 2：`http://v2:8080`（新版本）
+
+## 步骤二：启动金丝雀
+
+1. 进入路由详情页
+2. 点击「金丝雀发布」
+3. 配置参数：
+   - 目标后端：后端 2（v2）
+   - 起始权重：5%
+   - 目标权重：100%
+   - 持续时间：600 秒（10 分钟）
+   - 错误率阈值：10%
+4. 启动
+
+## 步骤三：监控
+
+金丝雀运行期间，可通过以下方式监控：
+
+- 实时统计 API：`GET /api/routes/api.example.com/stats`
+- 金丝雀状态：`GET /api/routes/api.example.com/canary/status`
+- 熔断器状态：`GET /api/stats/circuit-breakers`
+
+## 步骤四：完成或回滚
+
+- **自动完成**：权重渐进到 100%，金丝雀自动完成
+- **自动回滚**：错误率超过 10% 阈值，自动回滚到 v1
+- **手动回滚**：`POST /api/routes/api.example.com/canary/rollback`
+- **手动停止**：`POST /api/routes/api.example.com/canary/stop`
