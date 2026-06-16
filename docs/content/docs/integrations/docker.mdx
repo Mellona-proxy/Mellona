@@ -1,0 +1,48 @@
+---
+title: Docker 服务发现
+description: 通过容器标签自动创建和管理路由
+---
+
+Mellona 可以自动发现 Docker 容器并根据标签创建路由，容器启停时自动同步。
+
+## 自动发现机制
+
+| 功能 | 说明 |
+|------|------|
+| 容器标签路由 | 通过 mellona.* 标签自动创建路由 |
+| 启动时全量同步 | 扫描运行中容器，创建/更新路由 |
+| 事件监听 | container start → 创建路由，die → 删除路由 |
+| IP 变化更新 | 容器重启后 IP 变化自动更新 upstream |
+| Docker 路由保护 | 禁止修改 Docker 路由的 upstream |
+| 优雅降级 | Docker socket 不可用时不启动自动发现 |
+| 事件流重连 | 中断后 5 秒重连 + 全量同步 |
+
+## Docker 标签参考
+
+| 标签 | 说明 | 默认值 |
+|------|------|--------|
+| `mellona.enable` | 启用自动发现 | - |
+| `mellona.domain` | 绑定域名 | - |
+| `mellona.port` | 容器端口 | 80 |
+| `mellona.scheme` | 协议 | http |
+| `mellona.ssl` | 启用 SSL | false |
+| `mellona.grpc` | 启用 gRPC | false |
+| `mellona.lb_policy` | 负载均衡策略 | - |
+| `mellona.force_https` | 强制 HTTPS | false |
+| `mellona.hsts` | HSTS | false |
+| `mellona.ssl_verify` | SSL 验证上游 | false |
+
+## Docker Compose 示例
+
+```yaml
+services:
+  myapp:
+    image: myapp:latest
+    labels:
+      mellona.enable: "true"
+      mellona.domain: "app.example.com"
+      mellona.port: "3000"
+      mellona.scheme: "http"
+```
+
+容器启动后，Mellona 将自动创建 `app.example.com` 的反向代理路由，指向 `http://<容器IP>:3000`。

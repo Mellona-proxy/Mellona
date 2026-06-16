@@ -1,0 +1,19 @@
+---
+title: 通知 API
+description: 通知渠道、规则、历史和死信管理
+---
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/notification/channels` | 通知渠道列表 |
+| POST | `/api/notification/channels` | 创建通知渠道 |
+| PUT | `/api/notification/channels` | 更新通知渠道 |
+| DELETE | `/api/notification/channels` | 删除通知渠道 |
+| POST | `/api/notification/channels/{id}/test` | 测试通知渠道 |
+| GET | `/api/notification/rules` | 通知规则列表 |
+| POST | `/api/notification/rules` | 创建通知规则 |
+| PUT | `/api/notification/rules` | 更新通知规则 |
+| DELETE | `/api/notification/rules` | 删除通知规则 |
+| GET | `/api/notification/history` | 通知历史 |
+| POST | `/api/notification/dead/{id}/retry` | 死信重试 |
+| DELETE | `/api/notification/dead/{id}` | 死信删除 |

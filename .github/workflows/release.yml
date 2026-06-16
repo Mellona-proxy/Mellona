@@ -1,0 +1,252 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  REGISTRY_DOCKERHUB: docker.io
+  IMAGE_DOCKERHUB: mellona/mellona
+  REGISTRY_GHCR: ghcr.io
+  IMAGE_GHCR: ghcr.io/mellona-proxy/mellona
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ── 前端构建 ──────────────────────────────────────────────────────────
+  build-frontend:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          retention-days: 1
+
+  # ── 二进制构建（与 Docker 并行）───────────────────────────────────────
+  build-binary:
+    name: Binary (${{ matrix.artifact }})
+    needs: build-frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-latest
+            artifact: mellona-linux-amd64
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+            artifact: mellona-linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake clang pkg-config libssl-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+      - name: Build release binary
+        run: cargo build --release --bin mellona --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          mkdir -p package/dist
+          cp target/${{ matrix.target }}/release/mellona package/
+          cp -r frontend/dist/ package/dist/
+          cd package
+          tar czf ../${{ matrix.artifact }}.tar.gz mellona dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}.tar.gz
+          retention-days: 7
+
+  # ── Docker 平台构建（与 binary 并行）──────────────────────────────────
+  # 每个平台同时推到 Docker Hub 和 GHCR，各自保存 digest 到 artifact
+  # 用 artifact 传 digest 而非 job output，避免 matrix output 覆盖问题
+  build-docker:
+    name: Docker (${{ matrix.suffix }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+            suffix: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            suffix: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY_GHCR }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 用源码 hash 作为缓存 key，源码变了缓存自动失效
+      - name: Generate cache key
+        id: cache-key
+        run: |
+          # 混合前端和后端源码的 hash，任何源码变化都会使缓存失效
+          echo "key=release-${{ matrix.platform }}-$(find frontend/src crates -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1 | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # 推到 Docker Hub，保存 digest
+      - name: Push to Docker Hub by digest
+        id: push-dockerhub
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE_DOCKERHUB }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ steps.cache-key.outputs.key }}
+          cache-to: type=gha,scope=${{ steps.cache-key.outputs.key }},mode=max
+          no-cache: true
+          provenance: false
+
+      # 推到 GHCR，保存 digest（两个 registry digest 各自独立）
+      - name: Push to GHCR by digest
+        id: push-ghcr
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE_GHCR }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ steps.cache-key.outputs.key }}
+          no-cache: true
+          provenance: false
+
+      # 将两个 digest 写入 artifact，供 merge job 读取
+      - name: Save digests
+        run: |
+          mkdir -p /tmp/digests
+          echo "${{ steps.push-dockerhub.outputs.digest }}" > /tmp/digests/dockerhub-${{ matrix.suffix }}
+          echo "${{ steps.push-ghcr.outputs.digest }}"     > /tmp/digests/ghcr-${{ matrix.suffix }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-digests-${{ matrix.suffix }}
+          path: /tmp/digests/
+          retention-days: 1
+
+  # ── 合并 manifest ──────────────────────────────────────────────────────
+  merge-docker:
+    name: Merge Docker Manifest
+    needs: build-docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY_GHCR }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: docker-digests-*
+          path: /tmp/digests
+          merge-multiple: true
+      - name: Create and push multi-arch manifest
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+
+          DH_AMD64=$(cat /tmp/digests/dockerhub-amd64)
+          DH_ARM64=$(cat /tmp/digests/dockerhub-arm64)
+          GHCR_AMD64=$(cat /tmp/digests/ghcr-amd64)
+          GHCR_ARM64=$(cat /tmp/digests/ghcr-arm64)
+
+          # Docker Hub: 版本 tag
+          docker buildx imagetools create \
+            -t ${{ env.IMAGE_DOCKERHUB }}:${VERSION} \
+            ${{ env.IMAGE_DOCKERHUB }}@${DH_AMD64} \
+            ${{ env.IMAGE_DOCKERHUB }}@${DH_ARM64}
+
+          # GHCR: 版本 tag
+          docker buildx imagetools create \
+            -t ${{ env.IMAGE_GHCR }}:${VERSION} \
+            ${{ env.IMAGE_GHCR }}@${GHCR_AMD64} \
+            ${{ env.IMAGE_GHCR }}@${GHCR_ARM64}
+
+          # stable release 才打 latest
+          if [[ ! "${VERSION}" =~ -rc ]]; then
+            docker buildx imagetools create \
+              -t ${{ env.IMAGE_DOCKERHUB }}:latest \
+              ${{ env.IMAGE_DOCKERHUB }}:${VERSION}
+            docker buildx imagetools create \
+              -t ${{ env.IMAGE_GHCR }}:latest \
+              ${{ env.IMAGE_GHCR }}:${VERSION}
+          fi
+      - name: Inspect
+        run: docker buildx imagetools inspect ${{ env.IMAGE_DOCKERHUB }}:${GITHUB_REF_NAME}
+
+  # ── GitHub Release ─────────────────────────────────────────────────────
+  release:
+    name: Create Release
+    needs: build-binary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+          pattern: mellona-linux-*
+      - name: Generate checksums
+        run: |
+          sha256sum \
+            artifacts/mellona-linux-amd64/mellona-linux-amd64.tar.gz \
+            artifacts/mellona-linux-arm64/mellona-linux-arm64.tar.gz \
+            | sed 's|.*/||' > artifacts/checksums-sha256.txt
+          cat artifacts/checksums-sha256.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          generate_release_notes: true
+          files: |
+            artifacts/mellona-linux-amd64/mellona-linux-amd64.tar.gz
+            artifacts/mellona-linux-arm64/mellona-linux-arm64.tar.gz
+            artifacts/checksums-sha256.txt

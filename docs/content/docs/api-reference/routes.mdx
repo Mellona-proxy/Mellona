@@ -1,0 +1,20 @@
+---
+title: 路由管理 API
+description: 反向代理路由的增删改查和金丝雀发布
+---
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/routes` | 路由列表（分页+搜索） |
+| POST | `/api/routes` | 创建路由 |
+| PUT | `/api/routes` | 更新路由 |
+| DELETE | `/api/routes` | 删除路由 |
+| POST | `/api/routes/declare` | 声明式批量配置 |
+| POST | `/api/routes/{domain}/canary/start` | 启动金丝雀 |
+| POST | `/api/routes/{domain}/canary/stop` | 停止金丝雀 |
+| POST | `/api/routes/{domain}/canary/rollback` | 回滚金丝雀 |
+| GET | `/api/routes/{domain}/canary/status` | 金丝雀状态 |
+| GET | `/api/routes/{domain}/stats` | 路由级统计 |
+| POST | `/api/location-rules` | 创建子路由规则 |
+| PUT | `/api/location-rules` | 更新子路由规则 |
+| DELETE | `/api/location-rules` | 删除子路由规则 |

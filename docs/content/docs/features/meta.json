@@ -1,0 +1,12 @@
+{
+  "title": "核心功能",
+  "icon": "Layers",
+  "pages": [
+    "proxy",
+    "ssl",
+    "stream",
+    "load-balancing",
+    "traffic-management",
+    "default-site"
+  ]
+}

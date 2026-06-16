@@ -1,0 +1,36 @@
+---
+title: 架构概览
+description: Mellona 技术架构和组件说明
+---
+
+## 技术栈
+
+| 组件 | 技术 |
+|------|------|
+| 代理引擎 | Pingora (Cloudflare 开源 Rust 代理框架) |
+| API 框架 | Axum |
+| 前端 | React + TanStack Router + shadcn/ui |
+| 数据库 | SQLite (sqlx) |
+| 并发数据结构 | DashMap |
+
+## 架构图
+
+```
+客户端 → Pingora 代理引擎 → 上游服务
+              ↓
+         Axum API Server
+              ↓
+         SQLite 数据库
+              ↑
+         React Web UI
+```
+
+## 核心组件
+
+- **代理引擎**：基于 Pingora，处理 HTTP/HTTPS/TCP/UDP 流量转发
+- **API Server**：基于 Axum，提供 RESTful API 和 Web UI
+- **Web UI**：React SPA，通过 API 管理所有配置
+- **数据库**：SQLite，存储路由、证书、设置等持久化数据
+- **Docker 发现**：监听 Docker 事件，自动同步容器路由
+- **ACME 客户端**：自动签发和续签 SSL 证书
+- **通知系统**：事件驱动的邮件/Webhook 通知

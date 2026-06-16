@@ -1,0 +1,22 @@
+---
+title: 访问控制 API
+description: IP 规则、Basic Auth、限速、规则组、GeoIP
+---
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/access-rules` | 创建 IP 访问规则 |
+| POST | `/api/basic-auth` | 创建 Basic Auth 凭证 |
+| POST | `/api/rate-limits` | 创建速率限制规则 |
+| POST | `/api/rule-groups` | 创建规则组 |
+| PUT | `/api/rule-groups` | 更新规则组 |
+| DELETE | `/api/rule-groups` | 删除规则组 |
+| POST | `/api/route-rule-groups` | 路由绑定规则组 |
+| POST | `/api/route-acl-rules` | SNI 级 ACL |
+| POST | `/api/location-acl-rules` | 路径级 ACL |
+| POST | `/api/geoip/upload` | 上传 MMDB |
+| POST | `/api/geoip/download` | 下载 MaxMind |
+| POST | `/api/geoip/import` | 导入国家级规则 |
+| GET | `/api/geoip/rules` | GeoIP 规则列表 |
+| DELETE | `/api/geoip/rules` | 删除 GeoIP 规则 |
+| GET | `/api/geoip/countries` | 国家列表 |

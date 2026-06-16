@@ -1,0 +1,51 @@
+---
+title: 监控 & Prometheus
+description: Prometheus 指标、统计 API、Grafana 集成
+---
+
+Mellona 内置 Prometheus 指标暴露和统计 API，可与 Grafana 等监控系统集成。
+
+## Prometheus 指标
+
+端点：`GET /metrics`（无需 JWT 认证）
+
+| 指标 | 类型 | 标签 |
+|------|------|------|
+| `http_requests_total` | Counter | route, method, status |
+| `http_request_duration_seconds` | Histogram | route, method, status |
+
+## 统计 API
+
+| 功能 | 说明 |
+|------|------|
+| 总览统计 | 路由数/活跃数/TLS数/证书数/流代理数 |
+| 实时指标 | 2xx/4xx/5xx/字节数/活跃连接 |
+| 24 小时历史 | 按小时聚合的流量数据 |
+| 路由级统计 | 单路由请求数/错误数/平均延迟/字节数 |
+| 熔断器状态 | 所有后端熔断器状态 |
+| 指标持久化 | 每小时刷写到 SQLite |
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/stats` | 总览统计 |
+| GET | `/api/stats/realtime` | 实时指标 |
+| GET | `/api/stats/history` | 24 小时历史 |
+| GET | `/api/routes/{domain}/stats` | 路由级统计 |
+| GET | `/api/stats/circuit-breakers` | 熔断器状态 |
+| POST | `/api/stats/circuit-breakers/reset` | 熔断器重置 |
+
+## Prometheus 配置示例
+
+```yaml
+scrape_configs:
+  - job_name: 'mellona'
+    static_configs:
+      - targets: ['localhost:9000']
+    metrics_path: '/metrics'
+```
+
+## Grafana 集成
+
+在 Grafana 中添加 Prometheus 数据源，导入 Mellona 仪表盘即可查看实时流量监控。

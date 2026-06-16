@@ -1,0 +1,38 @@
+[package]
+name = "mellona-server"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "mellona"
+path = "src/main.rs"
+
+[features]
+swagger = ["mellona-api/swagger"]
+
+[dependencies]
+mellona-core = { path = "../core" }
+mellona-db = { path = "../db" }
+mellona-proxy = { path = "../proxy" }
+mellona-stream = { path = "../stream" }
+mellona-acme = { path = "../acme" }
+mellona-ddns = { path = "../ddns" }
+mellona-api = { path = "../api" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tracing-log = "0.2"
+time = { workspace = true }
+anyhow = { workspace = true }
+maxminddb = { version = "0.28", features = ["mmap"] }
+sqlx = { workspace = true }
+bcrypt = { workspace = true }
+bollard = "0.18"
+futures-util = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
+dashmap = { workspace = true }
+openssl = { workspace = true }
+metrics = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,26 @@
+---
+title: DNS Provider 参考
+description: 支持的 DNS 服务商和认证方式
+---
+
+| Provider | 认证方式 | 支持记录类型 | 国际版 |
+|----------|---------|-------------|--------|
+| Cloudflare | API Token | A / AAAA / CNAME / TXT | - |
+| 腾讯云 DNSPod | SecretId/SecretKey | A / AAAA / CNAME / TXT | ✅ |
+| 阿里云 Alidns | AccessKeyId/AccessKeySecret | A / AAAA / CNAME / TXT | ✅ |
+| RFC 2136 (TSIG) | Key Name / Key / Algorithm | A / AAAA / CNAME / TXT | - |
+
+## RFC 2136
+
+RFC 2136 是标准的 DNS 动态更新协议，支持 TCP 和 UDP 传输，适用于自建 DNS 服务器（如 BIND、PowerDNS）。
+
+### 配置参数
+
+| 参数 | 说明 |
+|------|------|
+| Key Name | TSIG 密钥名称 |
+| Key | TSIG 密钥值（Base64） |
+| Algorithm | HMAC-MD5 / HMAC-SHA256 / HMAC-SHA512 |
+| Server | DNS 服务器地址 |
+| Port | DNS 服务器端口（默认 53） |
+| Protocol | TCP / UDP |

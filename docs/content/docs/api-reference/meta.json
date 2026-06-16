@@ -1,0 +1,18 @@
+{
+  "title": "API 参考",
+  "icon": "Code",
+  "pages": [
+    "public",
+    "routes",
+    "certs",
+    "streams",
+    "access",
+    "docker-api",
+    "ddns-api",
+    "notifications-api",
+    "monitoring-api",
+    "audit-api",
+    "config-api",
+    "system-api"
+  ]
+}
