@@ -1,0 +1,9 @@
+target/
+**/node_modules/
+dist/
+dist-ssr/
+.git/
+.tanstack/
+data/
+logs/
+*.log

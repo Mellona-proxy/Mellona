@@ -1,0 +1,64 @@
+---
+title: 快速开始
+description: 5 分钟部署你的第一个反向代理
+---
+
+欢迎使用 Mellona！本指南将帮助你快速完成安装和首次配置。
+
+## 安装部署
+
+### Docker Compose（推荐）
+
+```yaml
+services:
+  mellona:
+    image: ghcr.io/mellona-proxy/mellona:latest
+    ports:
+      - "80:80"      # HTTP 代理端口
+      - "443:443"    # HTTPS 代理端口
+      - "9000:9000"  # Web 管理端口
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+```
+
+```bash
+docker compose up -d
+```
+
+### 二进制部署
+
+从 [GitHub Releases](https://github.com/mellona-proxy/mellona/releases) 下载对应平台的二进制文件：
+
+```bash
+./mellona
+```
+
+### 环境变量
+
+| 变量 | 说明 | 默认值 |
+|------|------|--------|
+| `MELLONA_PORT` | Web 管理端口 | 9000 |
+| `MELLONA_HTTP_PORT` | HTTP 代理端口 | 80 |
+| `MELLONA_HTTPS_PORT` | HTTPS 代理端口 | 443 |
+| `MELLONA_DATA_DIR` | 数据目录 | ./data |
+
+## 首次配置
+
+1. 访问 `http://<ip>:9000`
+2. 使用默认密码登录
+3. 修改管理员密码（最少 8 位）
+
+## 创建第一个反代
+
+1. 进入「反向代理」页面
+2. 点击「添加代理」
+3. 填写域名 + 上游地址
+4. （可选）开启 HTTPS → 选择 HTTP-01 自动签发
+5. 保存 → 访问域名验证
+
+<Cards>
+  <Card title="反向代理配置" href="/zh/docs/features/proxy" />
+  <Card title="SSL & 证书" href="/zh/docs/features/ssl" />
+  <Card title="Docker 服务发现" href="/zh/docs/integrations/docker" />
+</Cards>

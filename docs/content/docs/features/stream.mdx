@@ -1,0 +1,31 @@
+---
+title: 四层流代理
+description: TCP/UDP 转发、TLS 终止与透传
+---
+
+Mellona 支持四层（TCP/UDP）流代理，适用于数据库、游戏服务器等非 HTTP 协议的转发场景。
+
+## 功能概览
+
+| 功能 | 说明 |
+|------|------|
+| TCP 转发 | 监听端口 → 目标地址:端口 |
+| UDP 转发 | 同上 |
+| TLS 终止 (termination) | 服务端 TLS 解密后转发 |
+| TLS 透传 (passthrough) | 原样转发 TLS 流量 |
+| 流代理启用/禁用 | 单条开关 |
+| 端口冲突检测 | 创建时检查端口占用 |
+
+## TLS 模式说明
+
+- **termination**：Mellona 作为 TLS 终端，解密客户端流量后以明文转发到上游。适用于上游不支持 TLS 的场景。
+- **passthrough**：Mellona 原样转发 TLS 加密流量，不进行解密。适用于 SNI 路由或上游自行处理 TLS 的场景。
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/streams` | 流代理列表 |
+| POST | `/api/streams` | 创建流代理 |
+| PUT | `/api/streams` | 更新流代理 |
+| DELETE | `/api/streams` | 删除流代理 |

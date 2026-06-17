@@ -1,0 +1,59 @@
+# Rust
+target/
+
+# Node
+node_modules/
+**/dist/
+dist-ssr/
+*.local
+
+# Archives
+*.tar.gz
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swo
+*.orig
+*.tmp
+*~
+*.swp
+
+# TanStack Router cache
+.tanstack/
+
+# App data
+data/
+
+# Environment
+.env
+.env.*
+
+# Temporary / scratch notes
+*.scratch.md
+ceshi*.md
+fucha*.md
+gongneng*.md
+shenji*.md
+youhua*.md
+diff.md
+logdiff.md
+newshencha.md
+
+# OS
+Thumbs.db

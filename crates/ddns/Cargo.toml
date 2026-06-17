@@ -1,0 +1,23 @@
+[package]
+name = "mellona-ddns"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+mellona-core = { path = "../core" }
+mellona-db = { path = "../db" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+chrono = { workspace = true }
+local-ip-address = { workspace = true }
+url = { workspace = true }
+futures = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rtnetlink = "0.21"
+netlink-packet-core = "0.8"
+libc = "0.2"

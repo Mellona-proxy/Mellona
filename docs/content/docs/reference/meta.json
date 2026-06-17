@@ -1,0 +1,11 @@
+{
+  "title": "参考信息",
+  "icon": "BookOpen",
+  "pages": [
+    "architecture",
+    "frontend-pages",
+    "docker-labels",
+    "dns-providers",
+    "notification-events"
+  ]
+}

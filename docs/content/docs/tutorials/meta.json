@@ -1,0 +1,11 @@
+{
+  "title": "教程",
+  "icon": "GraduationCap",
+  "pages": [
+    "docker-compose",
+    "wildcard-cert",
+    "canary-release",
+    "geoip-tutorial",
+    "prometheus-grafana"
+  ]
+}

@@ -1,0 +1,14 @@
+---
+title: 监控 & 统计 API
+description: Prometheus 指标、实时统计、熔断器状态
+---
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/metrics` | Prometheus 指标（无需 JWT） |
+| GET | `/api/stats` | 总览统计 |
+| GET | `/api/stats/realtime` | 实时指标 |
+| GET | `/api/stats/history` | 24 小时历史 |
+| GET | `/api/routes/{domain}/stats` | 路由级统计 |
+| GET | `/api/stats/circuit-breakers` | 熔断器状态 |
+| POST | `/api/stats/circuit-breakers/reset` | 熔断器重置 |

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mellona</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,200;0,300;0,400;1,200&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background: #f7f4ef;
+    color: #2b2b28;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 3.5rem;
+  }
+
+  .logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #2b2b28;
+  }
+
+  .nav {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .nav a {
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #888880;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav a:hover { color: #2b2b28; }
+
+  .hero {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 2rem 3.5rem 4rem;
+    gap: 5rem;
+  }
+
+  .hero-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a89e8e;
+  }
+
+  .headline {
+    font-family: 'DM Serif Text', serif;
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: #2b2b28;
+  }
+
+  .headline em {
+    font-style: italic;
+    color: #7a7060;
+  }
+
+  .desc {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: #6e6a60;
+    max-width: 360px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    padding: 11px 26px;
+    text-decoration: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-fill {
+    background: #2b2b28;
+    color: #f7f4ef;
+    border: 1px solid #2b2b28;
+  }
+  .btn-fill:hover { background: #444440; border-color: #444440; }
+
+  .btn-ghost {
+    background: transparent;
+    color: #6e6a60;
+    border: 1px solid #d4cfc6;
+  }
+  .btn-ghost:hover { border-color: #a89e8e; color: #2b2b28; }
+
+  /* Right side: simple geometric block */
+  .hero-right {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .block-row {
+    display: flex;
+    gap: 2px;
+  }
+
+  .block {
+    height: 90px;
+    border-radius: 4px;
+    flex: 1;
+  }
+
+  .b1 { background: #d4cec4; }
+  .b2 { background: #e8e2d8; flex: 2; }
+  .b3 { background: #c8c0b0; flex: 2; }
+  .b4 { background: #ddd8ce; }
+  .b5 { background: #ede9e2; flex: 3; }
+  .b6 { background: #c4bdb0; }
+
+  .footer {
+    padding: 1.5rem 3.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e0dbd2;
+  }
+
+  .footer-copy {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    color: #b0aa9e;
+  }
+
+  .footer-pingora {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #b0aa9e;
+  }
+
+  .footer-doc {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    color: #b0aa9e;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .footer-doc:hover { color: #2b2b28; }
+
+  /* About overlay */
+  .about-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(247, 244, 239, 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    cursor: pointer;
+  }
+  .about-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .about-text {
+    font-family: 'DM Serif Text', serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 400;
+    color: #2b2b28;
+    letter-spacing: -0.01em;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="logo">Mellona</span>
+  <nav class="nav">
+    <a href="https://marrrrrrrrry.github.io/mellona-docs/" target="_blank" rel="noopener">文档</a>
+    <a href="https://github.com/Mellona-proxy/mellona" target="_blank" rel="noopener">GitHub</a>
+    <a href="#" id="aboutBtn">关于</a>
+  </nav>
+</header>
+
+<main class="hero">
+  <div class="hero-left">
+    <span class="tag">Proxy Manager</span>
+    <h1 class="headline">Simple.<br><em>Fast.</em><br>Reliable.</h1>
+    <p class="desc">基于 Rust 与 Pingora 构建的新一代代理管理器，为现代基础设施而生。</p>
+    <div class="actions">
+      <a href="#" class="btn btn-fill">开始使用</a>
+      <a href="https://marrrrrrrrry.github.io/mellona-docs/" target="_blank" rel="noopener" class="btn btn-ghost">文档</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="block-row">
+      <div class="block b1"></div>
+      <div class="block b2"></div>
+    </div>
+    <div class="block-row">
+      <div class="block b3"></div>
+      <div class="block b4"></div>
+    </div>
+    <div class="block-row">
+      <div class="block b6"></div>
+      <div class="block b5"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <a href="https://marrrrrrrrry.github.io/mellona-docs/" target="_blank" rel="noopener" class="footer-doc">文档</a>
+  <span class="footer-pingora">性能和安全由 pingora 提供</span>
+</footer>
+
+<div class="about-overlay" id="aboutOverlay">
+  <span class="about-text">Another Marrrrrrrrry project.</span>
+</div>
+
+<script>
+(function() {
+  var btn = document.getElementById('aboutBtn');
+  var overlay = document.getElementById('aboutOverlay');
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    overlay.classList.add('active');
+  });
+  overlay.addEventListener('click', function() {
+    overlay.classList.remove('active');
+  });
+})();
+</script>
+
+</body>
+</html>

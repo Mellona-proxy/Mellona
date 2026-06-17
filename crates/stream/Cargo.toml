@@ -1,0 +1,13 @@
+[package]
+name = "mellona-stream"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+mellona-core = { path = "../core" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tokio-openssl = { workspace = true }
+tracing = { workspace = true }
+dashmap = { workspace = true }
+openssl = { workspace = true }

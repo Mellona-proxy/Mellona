@@ -1,0 +1,39 @@
+---
+title: 规则组
+description: 组合多条访问控制规则，支持三段式逻辑
+---
+
+规则组允许你将多条访问控制规则组合在一起，通过三段式逻辑精确控制访问权限。
+
+## 三段式逻辑
+
+| 段 | 说明 |
+|------|------|
+| allow（放行） | 匹配的请求进入下一阶段 |
+| deny（排除） | 匹配的请求被拒绝 |
+| require（必须通过） | 所有规则必须全部通过 |
+
+## 拒绝动作
+
+| 动作 | 说明 |
+|------|------|
+| 403 | Forbidden |
+| 401 | Unauthorized |
+| 444 | 静默断开 |
+| 自定义 | 自定义响应 |
+
+## 路由绑定
+
+- **SNI 级 ACL**：域名级访问规则绑定
+- **路径级 ACL 覆盖**：子路由独立 ACL
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/rule-groups` | 创建规则组 |
+| PUT | `/api/rule-groups` | 更新规则组 |
+| DELETE | `/api/rule-groups` | 删除规则组 |
+| POST | `/api/route-rule-groups` | 路由绑定规则组 |
+| POST | `/api/route-acl-rules` | SNI 级 ACL |
+| POST | `/api/location-acl-rules` | 路径级 ACL |

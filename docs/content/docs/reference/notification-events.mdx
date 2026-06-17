@@ -1,0 +1,33 @@
+---
+title: 通知事件类型参考
+description: 所有通知事件类型和触发时机
+---
+
+| 事件 | 说明 | 触发时机 |
+|------|------|---------|
+| CertExpiring | 证书即将过期 | 续签提前天数到达 |
+| CertExpired | 证书已过期 | 证书过期时刻 |
+| CertIssue | 证书签发 | HTTP-01 签发成功 |
+| CertRenew | 证书续签 | 续签成功 |
+| CertIssueDns | DNS-01 证书签发 | DNS-01 签发成功 |
+| CertCleanup | 证书清理 | 过期证书清理 |
+| RouteCreate | 路由创建 | 新建路由 |
+| RouteUpdate | 路由更新 | 修改路由 |
+| RouteDelete | 路由删除 | 删除路由 |
+| RouteDeclare | 声明式路由配置 | 声明式 API 调用 |
+| RouteAclBind | ACL 规则绑定 | 绑定 ACL |
+| RouteAclUnbind | ACL 规则解绑 | 解绑 ACL |
+| RouteAclSet | ACL 规则设置 | 设置 ACL |
+| DdnsUpdate | DDNS 更新 | DNS 记录更新 |
+| IpChange | IP 变化 | 检测到 IP 变化 |
+| DdnsTaskCreate | DDNS 任务创建 | 新建任务 |
+| DdnsTaskUpdate | DDNS 任务更新 | 修改任务 |
+| DdnsTaskDelete | DDNS 任务删除 | 删除任务 |
+| DdnsTaskTrigger | DDNS 手动触发 | 手动执行 |
+| LoginSuccess | 登录成功 | 认证通过 |
+| LoginFailure | 登录失败 | 认证失败 |
+| CircuitBreaker | 熔断器触发 | 失败率超阈值 |
+| CanaryStart | 金丝雀启动 | 启动金丝雀 |
+| CanaryStop | 金丝雀停止 | 停止金丝雀 |
+| CanaryCompleted | 金丝雀完成 | 渐进完成 |
+| CanaryRollback | 金丝雀回滚 | 错误率超阈值回滚 |

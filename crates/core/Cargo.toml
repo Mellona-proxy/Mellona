@@ -1,0 +1,58 @@
+[package]
+name = "mellona-core"
+edition.workspace = true
+version.workspace = true
+
+[features]
+swagger = ["dep:utoipa"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+clap = { workspace = true }
+dashmap = { workspace = true }
+openssl = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+utoipa = { workspace = true, optional = true }
+ipnet = { workspace = true }
+bcrypt = { workspace = true }
+base64 = "0.22"
+maxminddb = { version = "0.28", features = ["mmap"] }
+arc-swap = "1"
+async-trait = { workspace = true }
+reqwest = { workspace = true, features = ["json"] }
+hmac = "0.12"
+sha2 = "0.10"
+sha1 = "0.10"
+hex = "0.4"
+chrono = { workspace = true }
+urlencoding = "2"
+hickory-client = { workspace = true }
+hickory-proto = { workspace = true }
+parking_lot = "0.12"
+bincode = "1"
+lettre = { workspace = true }
+metrics = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+tempfile = "3"
+
+[[bench]]
+name = "acl_bench"
+harness = false
+
+[[bench]]
+name = "basic_auth_bench"
+harness = false
+
+[[bench]]
+name = "rule_group_bench"
+harness = false
+
+[[bench]]
+name = "rate_limit_bench"
+harness = false

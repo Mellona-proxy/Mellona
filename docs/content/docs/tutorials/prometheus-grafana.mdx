@@ -1,0 +1,82 @@
+---
+title: Prometheus + Grafana 监控
+description: 从 /metrics 到 Grafana Dashboard 完整监控方案
+---
+
+本教程指导你搭建 Mellona + Prometheus + Grafana 监控体系。
+
+## 步骤一：配置 Prometheus
+
+在 Prometheus 配置文件中添加 scrape 目标：
+
+```yaml
+scrape_configs:
+  - job_name: 'mellona'
+    static_configs:
+      - targets: ['mellona:9000']
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+```
+
+## 步骤二：启动 Prometheus
+
+```yaml
+# docker-compose.yml
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    restart: unless-stopped
+```
+
+## 步骤三：配置 Grafana
+
+```yaml
+# docker-compose.yml
+services:
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+```
+
+## 步骤四：创建仪表盘
+
+1. 登录 Grafana
+2. 添加 Prometheus 数据源
+3. 创建仪表盘，使用以下 PromQL：
+
+### 请求速率
+
+```sql
+rate(http_requests_total[5m])
+```
+
+### 错误率
+
+```sql
+rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m])
+```
+
+### P99 延迟
+
+```sql
+histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))
+```
+
+### 按路由的请求量
+
+```sql
+sum by (route) (rate(http_requests_total[5m]))
+```
+
+## 可用指标
+
+| 指标 | 类型 | 说明 |
+|------|------|------|
+| `http_requests_total` | Counter | 请求总数 |
+| `http_request_duration_seconds` | Histogram | 请求延迟分布 |

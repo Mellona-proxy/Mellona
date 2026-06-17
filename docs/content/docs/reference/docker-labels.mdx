@@ -1,0 +1,45 @@
+---
+title: Docker 标签参考
+description: 容器标签完整列表
+---
+
+通过以下标签配置 Docker 容器的自动发现行为。
+
+| 标签 | 说明 | 默认值 |
+|------|------|--------|
+| `mellona.enable` | 启用自动发现（必须为 `"true"`） | - |
+| `mellona.domain` | 绑定域名 | - |
+| `mellona.port` | 容器端口 | 80 |
+| `mellona.scheme` | 协议（http/https） | http |
+| `mellona.ssl` | 启用 SSL | false |
+| `mellona.grpc` | 启用 gRPC | false |
+| `mellona.lb_policy` | 负载均衡策略 | - |
+| `mellona.force_https` | 强制 HTTPS | false |
+| `mellona.hsts` | HSTS | false |
+| `mellona.ssl_verify` | SSL 验证上游 | false |
+
+## 示例
+
+```yaml
+services:
+  webapp:
+    image: myapp:latest
+    labels:
+      mellona.enable: "true"
+      mellona.domain: "app.example.com"
+      mellona.port: "3000"
+      mellona.scheme: "http"
+```
+
+```yaml
+services:
+  api:
+    image: api:latest
+    labels:
+      mellona.enable: "true"
+      mellona.domain: "api.example.com"
+      mellona.port: "8080"
+      mellona.scheme: "https"
+      mellona.ssl: "true"
+      mellona.force_https: "true"
+```

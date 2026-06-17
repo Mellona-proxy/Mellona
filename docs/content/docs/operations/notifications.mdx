@@ -1,0 +1,61 @@
+---
+title: 通知系统
+description: 邮件/Webhook 通知、事件规则、死信重试
+---
+
+Mellona 内置通知系统，支持邮件和 Webhook 渠道，可按事件类型配置通知规则。
+
+## 通知渠道
+
+| 渠道 | 说明 |
+|------|------|
+| Email | SMTP 发送邮件 |
+| Webhook | HTTP POST 通知 |
+| 渠道测试 | 发送测试通知 |
+| 敏感字段加密 | secret / smtp_password AES 加密 |
+| SSRF 防护 | Webhook URL 禁止内网地址 |
+
+## 通知规则
+
+| 功能 | 说明 |
+|------|------|
+| 事件-渠道绑定 | 事件类型 → 通知渠道 |
+| 规则开关 | 启用/禁用 |
+| 防抖 | 同一事件 N 秒内不重复发送 |
+
+## 通知事件类型
+
+| 类别 | 事件 |
+|------|------|
+| 证书 | CertExpiring / CertExpired / CertIssue / CertRenew / CertIssueDns / CertCleanup |
+| 路由 | RouteCreate / Update / Delete / RouteDeclare |
+| ACL | RouteAclBind / Unbind / Set |
+| DDNS | DdnsUpdate / IpChange / DdnsTaskCreate / Update / Delete / Trigger |
+| 认证 | LoginSuccess / LoginFailure |
+| 流量 | CircuitBreaker / CanaryStart / Stop / Completed / Rollback |
+
+## 通知历史 & 死信
+
+| 功能 | 说明 |
+|------|------|
+| 通知历史 | 分页查询，按状态/事件类型过滤 |
+| 死信重试 | 失败通知重新发送 |
+| 死信删除 | 删除失败通知 |
+| 重试机制 | 最多 3 次重试，指数退避 |
+
+## API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/notification/channels` | 通知渠道列表 |
+| POST | `/api/notification/channels` | 创建通知渠道 |
+| PUT | `/api/notification/channels` | 更新通知渠道 |
+| DELETE | `/api/notification/channels` | 删除通知渠道 |
+| POST | `/api/notification/channels/{id}/test` | 测试通知渠道 |
+| GET | `/api/notification/rules` | 通知规则列表 |
+| POST | `/api/notification/rules` | 创建通知规则 |
+| PUT | `/api/notification/rules` | 更新通知规则 |
+| DELETE | `/api/notification/rules` | 删除通知规则 |
+| GET | `/api/notification/history` | 通知历史 |
+| POST | `/api/notification/dead/{id}/retry` | 死信重试 |
+| DELETE | `/api/notification/dead/{id}` | 死信删除 |

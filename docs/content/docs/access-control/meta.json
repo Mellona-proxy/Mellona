@@ -1,0 +1,11 @@
+{
+  "title": "访问控制",
+  "icon": "Shield",
+  "pages": [
+    "ip-access",
+    "basic-auth",
+    "rate-limit",
+    "geoip",
+    "rule-groups"
+  ]
+}
