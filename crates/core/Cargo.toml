@@ -20,13 +20,13 @@ utoipa = { workspace = true, optional = true }
 ipnet = { workspace = true }
 bcrypt = { workspace = true }
 base64 = "0.22"
-maxminddb = { version = "0.28", features = ["mmap"] }
+maxminddb = { version = "0.29", features = ["mmap"] }
 arc-swap = "1"
 async-trait = { workspace = true }
 reqwest = { workspace = true, features = ["json"] }
-hmac = "0.12"
+hmac = "0.13"
 sha2 = "0.10"
-sha1 = "0.10"
+sha1 = "0.11"
 hex = "0.4"
 chrono = { workspace = true }
 urlencoding = "2"
