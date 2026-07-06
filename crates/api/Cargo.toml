@@ -26,15 +26,15 @@ utoipa = { workspace = true, optional = true }
 utoipa-swagger-ui = { workspace = true, optional = true }
 regex = "1"
 http = { workspace = true }
-maxminddb = { version = "0.28", features = ["mmap"] }
+maxminddb = { version = "0.29", features = ["mmap"] }
 reqwest = { workspace = true }
 flate2 = { workspace = true }
 tar = { workspace = true }
-zip = "2"
+zip = "3"
 tokio-util = { workspace = true }
 lettre = { workspace = true }
 url = { workspace = true }
 metrics = { workspace = true }
 metrics-exporter-prometheus = { workspace = true }
-md-5 = "0.10"
+md-5 = "0.11"
 base64 = "0.22"
