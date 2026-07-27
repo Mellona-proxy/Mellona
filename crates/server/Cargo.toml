@@ -25,7 +25,7 @@ tracing-subscriber = { workspace = true }
 tracing-log = "0.2"
 time = { workspace = true }
 anyhow = { workspace = true }
-maxminddb = { version = "0.28", features = ["mmap"] }
+maxminddb = { version = "0.30", features = ["mmap"] }
 sqlx = { workspace = true }
 bcrypt = { workspace = true }
 bollard = "0.18"
