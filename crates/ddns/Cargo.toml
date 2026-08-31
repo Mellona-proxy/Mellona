@@ -18,6 +18,6 @@ url = { workspace = true }
 futures = "0.3"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rtnetlink = "0.21"
-netlink-packet-core = "0.8"
+rtnetlink = "0.23"
+netlink-packet-core = "0.9"
 libc = "0.2"
