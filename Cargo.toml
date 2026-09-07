@@ -51,7 +51,7 @@ hickory-client = { version = "0.24", default-features = false, features = ["dnss
 hickory-proto = { version = "0.24", default-features = false, features = ["text-parsing", "dnssec"] }
 local-ip-address = "0.6"
 url = "2"
-criterion = { version = "0.5", features = ["html_reports"] }
+criterion = { version = "0.8", features = ["html_reports"] }
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
 metrics = "0.24"
 metrics-exporter-prometheus = "0.16"
